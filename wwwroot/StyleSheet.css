@@ -1,0 +1,40 @@
+﻿/* Apply background image to the entire layout */
+body {
+    margin: 0;
+    padding: 0;
+    background-image: url("https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse1.mm.bing.net%2Fth%3Fid%3DOIF.Mu3phZti3AGFN6oaRtYutA%26pid%3DApi&f=1&ipt=606be8b563e655cc1cf4d04bc8cf4c940dfd7e76d89db92a600ba758c5f9f58f&ipo=images");
+    background-repeat: no-repeat;
+    background-size: cover;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* Additional styling for the navigation menu */
+nav {
+    background-color: #333;
+    padding: 10px;
+}
+
+    nav a {
+        display: inline-block;
+        padding: 10px;
+        text-decoration: none;
+        color: #fff;
+    }
+
+/* Style for the main content area */
+main {
+    flex: 1;
+    padding: 20px;
+}
+
+/* Style for the footer */
+footer {
+    background-color: #333;
+    padding: 10px;
+    text-align: center;
+    margin-top: auto;
+}

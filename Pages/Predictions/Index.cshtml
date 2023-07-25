@@ -1,0 +1,51 @@
+﻿@page
+@model Lab5.Pages.Predictions.IndexModel
+
+<h1>Predictions</h1>
+
+<p>
+    <a asp-page="Create">Create Prediction</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Predictions[0].FileName)
+            </th>
+            <th>
+                Image
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Predictions[0].Question)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Predictions)
+        {
+            <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.FileName)
+                </td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.Url))
+                    {
+                        <div>
+                            <img src="@item.Url" alt="Uploaded Image" style="max-width: 200px; max-height: 200px;" />
+                        </div>
+                    }
+                </td>
+                <td>
+                    @Html.DisplayFor(modelItem => item.Question)
+                </td>
+                <td>
+                    <form method="post" asp-page-handler="OnPostDeleteAsync" asp-route-id="@item.PredictionId">
+                        <input type="submit" value="Delete" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this prediction?')" />
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
