@@ -1,52 +1,83 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations;
-using System.IO;
-using System.Threading.Tasks;
-using Lab5.Models;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Lab5.Models;
+using Lab5.Data;
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using Azure.Storage.Blobs;
 
 namespace Lab5.Pages.Predictions
 {
     public class CreateModel : PageModel
     {
-        private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly PredictionDataContext _context;
+        private readonly BlobServiceClient _blobServiceClient;
 
-        public CreateModel(IWebHostEnvironment webHostEnvironment)
+        public CreateModel(PredictionDataContext context, BlobServiceClient blobServiceClient)
         {
-            _webHostEnvironment = webHostEnvironment;
+            _context = context;
+            _blobServiceClient = blobServiceClient;
         }
 
         [BindProperty]
         public Prediction Prediction { get; set; }
 
-        [BindProperty]
-        [Display(Name = "Image File")]
-        public IFormFile ImageFile { get; set; }
+        public IActionResult OnGet()
+        {
+            return Page();
+        }
 
-        public async Task<IActionResult> OnPostAsync()
+        public async Task<IActionResult> OnPostAsync(IFormFile imageFile)
         {
             if (!ModelState.IsValid)
             {
                 return Page();
             }
 
-            if (ImageFile != null && ImageFile.Length > 0)
+            // Handle image upload
+            if (imageFile != null && imageFile.Length > 0)
             {
-                string uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "uploads");
-                string uniqueFileName = Guid.NewGuid().ToString() + "_" + ImageFile.FileName;
-                string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-                using (var fileStream = new FileStream(filePath, FileMode.Create))
+                // Get the Azure Blob Storage container name directly
+                string containerName = "computerimages"; 
+
+               
+                string uniqueFileName = Guid.NewGuid().ToString() + "_" + imageFile.FileName;
+
+                try
                 {
-                    await ImageFile.CopyToAsync(fileStream);
+                    // Upload the file to Azure Blob Storage
+                    BlobContainerClient containerClient = _blobServiceClient.GetBlobContainerClient(containerName);
+                    BlobClient blobClient = containerClient.GetBlobClient(uniqueFileName);
+                    await blobClient.UploadAsync(imageFile.OpenReadStream(), true);
+
+                    // Update the Prediction URL to the Azure Blob Storage URL
+                    Prediction.Url = blobClient.Uri.ToString();
                 }
-                Prediction.Url = "/uploads/" + uniqueFileName;
+                catch (Exception ex)
+                {
+              
+
+                    // Return an error message to the user or redirect to an error page
+                    ModelState.AddModelError(string.Empty, "An error occurred while uploading the image.");
+                    return Page();
+                }
             }
 
-            // Save the Prediction to the database or perform any other necessary actions here
-            // ...
+            try
+            {
+                // Save the Prediction to the database
+                _context.Predictions.Add(Prediction);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+
+                // Return an error message to the user or redirect to an error page
+                ModelState.AddModelError(string.Empty, "An error occurred while saving the prediction.");
+                return Page();
+            }
 
             return RedirectToPage("./Index");
         }

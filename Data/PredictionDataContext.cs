@@ -1,6 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
-using Lab5.Models; // Add this line to import the Lab5.Models namespace
+using Lab5.Models; 
 
 namespace Lab5.Data
 {

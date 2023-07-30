@@ -30,7 +30,7 @@
 
     <form method="post">
         <input type="hidden" asp-for="Prediction.PredictionId" />
-        <input type="submit" value="Delete" class="btn btn-danger" />
+        <input type="submit" value="Delete" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this prediction?')" />
         <a asp-page="./Index" class="btn btn-secondary">Cancel</a>
     </form>
 </div>

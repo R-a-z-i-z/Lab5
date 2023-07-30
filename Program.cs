@@ -1,11 +1,9 @@
 using Azure.Storage.Blobs;
 using Lab5.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.Hosting;
-using Microsoft.AspNetCore.Builder;
 
-namespace Lab5
+
+namespace lab5
 {
     public class Program
     {
@@ -13,13 +11,14 @@ namespace Lab5
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            builder.Services.AddRazorPages();
-
+            // Add services to the container.
             var connection = builder.Configuration.GetConnectionString("DefaultConnection");
             builder.Services.AddDbContext<PredictionDataContext>(options => options.UseSqlServer(connection));
 
             var blobConnection = builder.Configuration.GetConnectionString("AzureBlobStorage");
-            builder.Services.AddSingleton(new BlobServiceClient(blobConnection));
+            builder.Services.AddScoped(provider => new BlobServiceClient(blobConnection));
+
+            builder.Services.AddRazorPages();
 
             var app = builder.Build();
 
